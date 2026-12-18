@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MMVH Front Desk - Operations Portal</title>
+  <link rel="icon" href="/paw.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/paw.svg" alt="" width="28" height="28">
+      <div>
+        <div class="brand-name">Meow Meow Veterinary Hospital</div>
+        <div class="brand-sub">Operation Front Desk &middot; AI agent portal</div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="chip" id="mode-chip">-</span>
+      <span class="chip" id="now-chip" title="Business-rule clock (ARENA_NOW) from the Config tab">-</span>
+      <span class="chip chain" id="llm-chip" title="Interpreter chain">-</span>
+      <button class="icon-btn" id="refresh-btn" title="Refresh data" aria-label="Refresh data">&#8635;</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidenav" aria-label="Sections">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="desk">Front Desk</button>
+      <button data-tab="appointments">Appointments</button>
+      <button data-tab="calendar">Calendar</button>
+      <button data-tab="calllog">Call Log</button>
+      <button data-tab="outbox">Gmail Outbox</button>
+      <button data-tab="config">Config</button>
+      <button data-tab="lab">Reliability Lab</button>
+      <button data-tab="tests">Test Suite</button>
+    </nav>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="tab active">
+        <h1>Overview</h1>
+        <div class="tiles" id="kpi-tiles"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Request outcomes</h2><span class="sub">All CallLog rows</span></div>
+            <div id="outcome-bars" class="barlist"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Interpreter used</h2><span class="sub">Primary &rarr; fallback &rarr; rules</span></div>
+            <div id="model-bars" class="barlist"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Active bookings by provider</h2><span class="sub">ACTIVE appointments</span></div>
+            <div id="provider-bars" class="barlist"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Recent activity</h2><span class="sub">Latest 8 requests</span></div>
+            <ul id="recent" class="recent"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRONT DESK -->
+      <section id="tab-desk" class="tab">
+        <h1>Front Desk</h1>
+        <div class="grid-desk">
+          <div class="card chat-card">
+            <div class="chat" id="chat" aria-live="polite">
+              <div class="bubble agent">Hi! I'm the MMVH front-desk assistant. I can book, cancel or reschedule an appointment. Tell me the owner name, email, pet name, species, service and the exact date and time.</div>
+            </div>
+            <div class="examples" id="examples"></div>
+            <form id="desk-form" class="composer">
+              <textarea id="f-message" rows="3" placeholder="e.g. Book a wellness exam for my dog Milo on 16 November 2026 at 10:00." required></textarea>
+              <details class="structured">
+                <summary>Optional structured fields</summary>
+                <div class="fields">
+                  <label>Owner name<input id="f-owner_name" autocomplete="off"></label>
+                  <label>Email<input id="f-email" type="email" autocomplete="off"></label>
+                  <label>Pet name<input id="f-pet_name" autocomplete="off"></label>
+                  <label>Species<input id="f-species" autocomplete="off" placeholder="dog, cat, rabbit, bird"></label>
+                  <label>Service<input id="f-service" autocomplete="off" placeholder="S1 / Wellness Exam"></label>
+                  <label>Date / time<input id="f-datetime" autocomplete="off" placeholder="2026-11-16 10:00"></label>
+                  <label>Reference<input id="f-reference" autocomplete="off" placeholder="MMVH-XXXXXX"></label>
+                </div>
+              </details>
+              <div class="composer-row">
+                <label class="rid">request_id <input id="f-request_id" autocomplete="off"></label>
+                <button type="button" class="btn ghost" id="replay-btn" title="Send the previous request again with the same request_id (E3 replay protection)">Replay last</button>
+                <button type="submit" class="btn primary" id="send-btn">Send</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Agent trace</h2><span class="sub">Last request</span></div>
+            <div id="trace" class="trace"><p class="muted">Send a request to see each tool call the agent made.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPOINTMENTS -->
+      <section id="tab-appointments" class="tab">
+        <h1>Appointments</h1>
+        <div class="filters">
+          <input id="appt-search" type="search" placeholder="Search reference, owner, pet, email">
+          <select id="appt-status"><option value="">All statuses</option><option>ACTIVE</option><option>CANCELED</option></select>
+          <select id="appt-provider"><option value="">All providers</option><option>Mr Saanp</option><option>Miss Loomri</option></select>
+        </div>
+        <div class="card table-card"><table class="data" id="appt-table"></table></div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="tab-calendar" class="tab">
+        <h1>Provider calendars</h1>
+        <div class="daystrip" id="daystrip" role="tablist" aria-label="Day"></div>
+        <div class="legend">
+          <span><i class="sw sw-booking"></i>Clinic booking</span>
+          <span><i class="sw sw-block"></i>Staff / manual block</span>
+          <span><i class="sw sw-lunch"></i>Lunch</span>
+          <span><i class="sw sw-closed"></i>Outside provider hours</span>
+        </div>
+        <div class="grid-cal">
+          <div class="card"><div id="dayview" class="dayview"></div></div>
+          <div class="card">
+            <div class="card-head"><h2>Add a staff block</h2></div>
+            <p class="muted small">Adds a real event to the provider's calendar. The agent must treat it as busy.</p>
+            <form id="block-form" class="stack">
+              <label>Provider<select id="b-provider"><option>Mr Saanp</option><option>Miss Loomri</option></select></label>
+              <label>Title<input id="b-summary" value="Staff meeting"></label>
+              <label>Date<input id="b-date" type="date" value="2026-11-16" min="2026-11-01" max="2026-11-30"></label>
+              <label class="row"><input id="b-allday" type="checkbox"> All day</label>
+              <div class="row2">
+                <label>Start<input id="b-start" type="time" value="15:00" step="900"></label>
+                <label>End<input id="b-end" type="time" value="16:00" step="900"></label>
+              </div>
+              <button class="btn primary" type="submit">Add block</button>
+              <p id="block-msg" class="small"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALL LOG -->
+      <section id="tab-calllog" class="tab">
+        <h1>Call Log</h1>
+        <div class="filters">
+          <input id="log-search" type="search" placeholder="Search request_id, message, response">
+          <select id="log-status"><option value="">All results</option></select>
+        </div>
+        <div class="card table-card"><table class="data" id="log-table"></table></div>
+      </section>
+
+      <!-- OUTBOX -->
+      <section id="tab-outbox" class="tab">
+        <h1>Gmail Outbox</h1>
+        <p class="muted" id="outbox-note"></p>
+        <div class="grid-outbox">
+          <div class="card"><ul id="outbox-list" class="outbox-list"></ul></div>
+          <div class="card"><iframe id="outbox-preview" title="Email preview" sandbox="allow-same-origin"></iframe></div>
+        </div>
+      </section>
+
+      <!-- CONFIG -->
+      <section id="tab-config" class="tab">
+        <h1>Config</h1>
+        <p class="muted">Live rows from the <b>Config</b> tab. The agent re-reads them on every request, so a change here (for example <code>S1.duration_minutes</code>) applies to the next booking without touching the workflow (E4). Changes are validated before they are saved.</p>
+        <div id="config-warnings"></div>
+        <div class="card table-card"><table class="data" id="config-table"></table></div>
+      </section>
+
+      <!-- LAB -->
+      <section id="tab-lab" class="tab">
+        <h1>Reliability Lab</h1>
+        <p class="muted">Simulate outages in mock mode to see recovery: errors are reported, never success; a booking whose record cannot be saved is rolled back; the LLM chain falls back from gpt-oss-120b to gpt-oss-20b to rules.</p>
+        <div class="card"><div id="faults" class="faults"></div></div>
+        <div class="card danger-zone">
+          <div><h2>Reset demo data</h2><p class="muted small">Restores the mock Sheet and calendars (keeps the seeded staff meeting and all-day conference).</p></div>
+          <button class="btn danger" id="reset-btn">Reset</button>
+        </div>
+      </section>
+
+      <!-- TESTS -->
+      <section id="tab-tests" class="tab">
+        <h1>Test Suite</h1>
+        <p class="muted">Runs 34 judge-style scenarios against a fresh in-memory copy, so your data is untouched.</p>
+        <button class="btn primary" id="run-tests">Run scenarios</button>
+        <div id="test-summary" class="test-summary"></div>
+        <div class="card table-card"><table class="data" id="test-table"></table></div>
+      </section>
+    </main>
+  </div>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

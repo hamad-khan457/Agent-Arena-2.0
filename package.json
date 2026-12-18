@@ -1,0 +1,20 @@
+{
+  "name": "mmvh-front-desk-agent",
+  "version": "1.0.0",
+  "description": "Meow Meow Veterinary Hospital - Operation Front Desk: AI front-desk booking agent (n8n workflow + local runtime, dashboard, Gmail).",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "build:n8n": "node n8n/build.js",
+    "demo": "node scripts/demo.js",
+    "emulate:n8n": "node scripts/emulate-n8n.js",
+    "google:auth": "node scripts/google-auth.js",
+    "google:setup": "node scripts/google-setup.js"
+  }
+}

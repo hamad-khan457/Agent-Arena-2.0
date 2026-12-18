@@ -1,0 +1,29 @@
+section,key,value,notes
+clinic,name,Meow Meow Veterinary Hospital,
+clinic,timezone,America/Phoenix,All inputs and outputs use clinic-local time
+clinic,utc_offset,-07:00,Phoenix observes no DST
+clinic,arena_now,2026-11-11 09:00,ARENA_NOW used for business rules
+clinic,open_days,MON TUE WED THU FRI,Closed Saturday and Sunday
+clinic,hours,09:00-17:00,Clinic opening hours
+clinic,holidays,2026-11-19,"Closure dates, space separated"
+booking,slot_grid_minutes,15,Starts must sit on this grid
+booking,min_lead_minutes,60,Earliest start = arena_now + lead
+booking,last_booking_date,2026-11-25,"Booking horizon, inclusive"
+provider,Mr Saanp.days,MON TUE WED THU FRI,
+provider,Mr Saanp.hours,09:00-17:00,
+provider,Mr Saanp.lunch,12:00-13:00,No appointment may overlap lunch
+provider,Miss Loomri.days,MON WED FRI,
+provider,Miss Loomri.hours,09:00-17:00,
+provider,Miss Loomri.lunch,12:00-13:00,No appointment may overlap lunch
+service,S1.name,Wellness Exam,
+service,S1.species,dog cat,
+service,S1.provider,Mr Saanp,
+service,S1.duration_minutes,30,
+service,S2.name,Routine Follow-up,
+service,S2.species,dog cat,
+service,S2.provider,Mr Saanp,
+service,S2.duration_minutes,30,
+service,S3.name,Exotic Exam,
+service,S3.species,rabbit bird,
+service,S3.provider,Miss Loomri,
+service,S3.duration_minutes,45,
