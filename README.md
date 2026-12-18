@@ -203,7 +203,3 @@ sheets/            CSV templates for the three tabs
 tests/             node:test suites
 ```
 
-## Notes
-
-- This is a fictional scheduling exercise: the agent gives no medical assessment, diagnosis or dosing, ever.
-- Use synthetic contacts. Never commit `.env`; workflow exports contain no API keys (credentials stay in n8n).
